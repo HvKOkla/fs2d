@@ -48,7 +48,7 @@ let b = Math2D.ofTuple (10.0, 5.0)
 let mid = Math2D.lerp a b 0.5
 ```
 
-Rendering is adapter-driven: implement or use one of the adapters to provide an ITexture and execute RenderCommand sequences (see AdapterMonoGame.fs and AdapterOpenTK.fs stubs).
+
 
 ## Contributing
 
