@@ -1,0 +1,30 @@
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build artifacts
+bin/
+obj/
+TestResults/
+
+## Rider
+.idea/
+
+## NuGet
+
+## Backup files
+*~
+*.tmp
+
+## OS generated
+.DS_Store
+Thumbs.db
+
+## Editor directories and files
+/.vscode/
+
+## F# specific
+*.cache
