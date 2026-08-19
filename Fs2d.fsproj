@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <None Include=".gitignore" />
+    <None Include=".gitlab-ci.yml" />
     <None Include="git-prepare-commit.ps1" />
     <None Include="LICENSE" />
     <None Include="README.md" />
