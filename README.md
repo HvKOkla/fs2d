@@ -1,43 +1,53 @@
+
 # Fs2D
 
-Fs2D is a lightweight, professional 2D game development library for F#. It provides vector math, sprite utilities, tilemap support, collision helpers and a minimal rendering abstraction to accelerate prototyping and small-scale game projects.
+**Fs2D** is a lightweight, idiomatic 2D game development library for **F#**.  
+It provides vector math, sprites, tilemaps, collision helpers, an Entity Component System (ECS), and a minimal rendering abstraction — designed for rapid prototyping and small-scale 2D games.
+
+> ⚠️ **Status:** Early development (v0.1.0). The API is unstable and may change.
 
 ## Features
 
-- Vec2 math helpers (add, sub, dot, lerp, clamp)
-- Sprite structure with origin, scale, rotation and bounding box helpers
-- Simple tilemap utilities (create, get, set, iterate)
-- Collision helpers (AABB and rect intersection)
-- Minimal rendering abstraction (ITexture + RenderCommand) to integrate with OpenTK or MonoGame adapters
+- **Math2D** — `Vec2` helpers: `add`, `sub`, `dot`, `lerp`, `clamp`, `normalize`, `distance`
+- **ECS** — lightweight Entity Component System with typed queries (`query1`, `query2`, `query3`)
+- **Sprite** — position, size, rotation, origin, scale, tint, layer, bounding box, collision
+- **Tilemap** — create, get, set, fill, iterate, world/tile conversions
+- **Collision** — AABB and Rect intersection, point-in-AABB
+- **Input** — engine-agnostic input state (keys, mouse, buttons)
+- **Graphics** — minimal rendering abstraction (`ITexture`, `RenderCommand`, `Camera2D`) to plug into OpenTK, MonoGame, raylib, etc.
 
 ## Quick start
 
-1. Reference the project from your game project (recommended during development):
+### Reference the project
 
-   dotnet add reference ..\ClassLibrary1\ClassLibrary1.fsproj
+```powershell
+dotnet add reference ..\fs2d\Fs2d.fsproj
+```
 
-2. Or pack and consume as a NuGet package (after configuring package metadata):
+### Or pack and consume as a NuGet package
 
-   dotnet pack -c Release
-   dotnet add package Fs2D --source ./nupkgs
+```powershell
+dotnet pack -c Release
+dotnet add package Fs2D --source ./nupkgs
+```
 
 ## Build
 
-Build with the .NET SDK (requires .NET 10+):
+Requires **.NET 10+**.
 
 ```powershell
 dotnet build
 ```
 
-To produce a NuGet package automatically on build (release):
+To produce a NuGet package:
 
 ```powershell
 dotnet pack -c Release
 ```
 
-## Usage example
+## Usage examples
 
-Open the library namespace(s) in your F# code and use the modules:
+### Math2D
 
 ```fsharp
 open ClassLibrary1
@@ -48,16 +58,69 @@ let b = Math2D.ofTuple (10.0, 5.0)
 let mid = Math2D.lerp a b 0.5
 ```
 
+### ECS
 
+```fsharp
+open ClassLibrary1
+open ClassLibrary1.ECS
+
+type Position = { X: float; Y: float }
+type Velocity = { VX: float; VY: float }
+
+let w0 = ECS.empty ()
+let w1, e1 = ECS.createEntity w0
+let w2 = ECS.addComponent<Position> e1 { X = 0.0; Y = 0.0 } w1
+let w3 = ECS.addComponent<Velocity> e1 { VX = 1.0; VY = 0.5 } w2
+
+// Query entities with both Position and Velocity
+let moving = ECS.query2<Position, Velocity> w3 |> Seq.toList
+```
+
+### Sprite
+
+```fsharp
+open ClassLibrary1
+open ClassLibrary1.Sprite
+open ClassLibrary1.Math2D
+
+let s = Sprite.create (Math2D.ofTuple (10.0, 20.0)) (Math2D.ofTuple (32.0, 32.0))
+let moved = Sprite.translate (Math2D.ofTuple (5.0, 0.0)) s
+let box = Sprite.bbox moved
+```
+
+### Systems
+
+```fsharp
+open ClassLibrary1.ECS
+
+let movementSystem (dt: float) : System =
+    fun w ->
+        w
+        |> ECS.query2<Position, Velocity>
+        |> Seq.toList
+        |> List.fold (fun acc (id, pos, vel) ->
+            let newPos = { X = pos.X + vel.VX * dt; Y = pos.Y + vel.VY * dt }
+            ECS.addComponent<Position> id newPos acc
+        ) w
+```
+
+## Roadmap
+
+- [x] Core math, sprites, tilemap, collision
+- [x] Minimal ECS (entities, components, systems, queries)
+- [ ] Query1 / Query3 (done in ECS)
+- [ ] Render backend adapter (raylib / Silk.NET / MonoGame)
+- [ ] Game loop helper
+- [ ] More ECS systems (collision, rendering, animation)
+- [ ] Unit tests
+- [ ] CI (GitHub Actions)
+- [ ] NuGet release v0.2.0
 
 ## Contributing
 
-Contributions, issues and feature requests are welcome. Please open issues or merge requests on the project repository.
+Contributions, issues and feature requests are welcome.  
+Please open issues or pull requests on the repository.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Project URL
-
-Project repository: https://gitlab.com/hvkokla/Fs2D
+MIT — see the [LICENSE](LICENSE) file for details.
