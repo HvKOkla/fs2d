@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+
+    <PackageId>Fs2D</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>HvK Okla</Authors>
+
+    <Description>Fs2D — A lightweight 2D game development library for F#. Provides vector math, sprite utilities, tilemap support, collision helpers, an ECS, and a minimal rendering abstraction.</Description>
+    <PackageTags>Fs2D;fsharp;game-development;2d-engine;sprite;tilemap;ecs;gamedev</PackageTags>
+    <PackageProjectUrl>https://github.com/HvKOkla/fs2d</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/HvKOkla/fs2d</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Library.fs" />
+    <Compile Include="ECS.fs" />
+    <Compile Include="ExamplesECS.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\.gitignore" />
+    <None Include="..\..\LICENSE" />
+    <None Include="..\..\README.md" />
+  </ItemGroup>
+
+</Project>

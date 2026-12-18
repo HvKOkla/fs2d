@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Fs2d/Fs2d.fsproj" />
+  </Folder>
+</Solution>
