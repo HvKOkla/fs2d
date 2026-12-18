@@ -11,17 +11,19 @@
     
     <Description>Fs2D — A lightweight, professional 2D game development library for F#. Provides vector math, sprite utilities, tilemap support, collision helpers and a minimal rendering abstraction for rapid prototyping and small-scale game projects.</Description>
     <PackageTags>Fs2D;fsharp;game-development;2d-engine;sprite;tilemap;gamedev</PackageTags>
-    <PackageProjectUrl>https://gitlab.com/hvkokla/Fs2D</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://gitlab.com/hvkokla</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/HvKOkla/fs2d</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/HvKOkla/fs2d</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Library.fs" />
-  </ItemGroup>
+  <Compile Include="Library.fs" />
+  <Compile Include="ECS.fs" />
+  <Compile Include="ExamplesECS.fs" />
+</ItemGroup>
 
   <ItemGroup>
     <None Include=".gitignore" />

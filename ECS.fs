@@ -2,17 +2,21 @@ namespace ClassLibrary1
 
 module ECS =
     open System
+    open System.Collections.Generic
 
     type Entity = int
 
-    /// Component storage: map from component System.Type to a map of entity id -> boxed component
+    /// Component storage: Dictionary from component Type to Dictionary of entity id -> boxed component
     type World = {
         NextId: int
         Alive: Set<Entity>
-        Components: Map<Type, Map<Entity, obj>>
+        Components: Dictionary<Type, Dictionary<Entity, obj>>
     }
 
-    let empty = { NextId = 1; Alive = Set.empty; Components = Map.empty }
+    let empty () =
+        { NextId = 1
+          Alive = Set.empty
+          Components = Dictionary<Type, Dictionary<Entity, obj>>() }
 
     let createEntity (w: World) : World * Entity =
         let id = w.NextId
@@ -20,36 +24,43 @@ module ECS =
         w2, id
 
     let destroyEntity (id: Entity) (w: World) : World =
-        let comps =
-            w.Components
-            |> Map.map (fun _ m -> Map.remove id m)
-        { w with Alive = w.Alive.Remove id; Components = comps }
+        for kv in w.Components do
+            kv.Value.Remove(id) |> ignore
+        { w with Alive = w.Alive.Remove id }
 
     let private getType<'c> () = typeof<'c>
 
     let addComponent<'c> (id: Entity) (comp: 'c) (w: World) : World =
+        if not (w.Alive.Contains id) then
+            invalidOp (sprintf "Entity %d is not alive" id)
         let t = getType<'c>()
-        let mapForType = defaultArg (Map.tryFind t w.Components) Map.empty
-        let mapForType2 = mapForType.Add(id, box comp)
-        { w with Components = w.Components.Add(t, mapForType2) }
+        let map =
+            match w.Components.TryGetValue(t) with
+            | true, m -> m
+            | _ ->
+                let m = Dictionary<Entity, obj>()
+                w.Components.[t] <- m
+                m
+        map.[id] <- box comp
+        w
 
     let removeComponent<'c> (id: Entity) (w: World) : World =
         let t = getType<'c>()
-        match Map.tryFind t w.Components with
-        | Some m ->
-            let m2 = m.Remove id
-            if m2.IsEmpty then { w with Components = w.Components.Remove t }
-            else { w with Components = w.Components.Add(t, m2) }
-        | None -> w
+        match w.Components.TryGetValue(t) with
+        | true, m ->
+            m.Remove(id) |> ignore
+            if m.Count = 0 then w.Components.Remove(t) |> ignore
+        | _ -> ()
+        w
 
     let tryGetComponent<'c> (id: Entity) (w: World) : 'c option =
         let t = getType<'c>()
-        match Map.tryFind t w.Components with
-        | Some m ->
-            match Map.tryFind id m with
-            | Some o -> Some (o :?> 'c)
-            | None -> None
-        | None -> None
+        match w.Components.TryGetValue(t) with
+        | true, m ->
+            match m.TryGetValue(id) with
+            | true, o -> Some (o :?> 'c)
+            | _ -> None
+        | _ -> None
 
     let getComponent<'c> id w =
         match tryGetComponent<'c> id w with
@@ -60,13 +71,39 @@ module ECS =
     let query2<'a,'b> (w: World) : seq<Entity * 'a * 'b> =
         let ta = getType<'a>()
         let tb = getType<'b>()
-        match Map.tryFind ta w.Components, Map.tryFind tb w.Components with
-        | Some ma, Some mb ->
+        match w.Components.TryGetValue(ta), w.Components.TryGetValue(tb) with
+        | (true, ma), (true, mb) ->
             seq {
-                for KeyValue(id, va) in ma do
-                    match Map.tryFind id mb with
-                    | Some vb -> yield (id, va :?> 'a, vb :?> 'b)
-                    | None -> ()
+                for kv in ma do
+                    match mb.TryGetValue(kv.Key) with
+                    | true, vb -> yield (kv.Key, kv.Value :?> 'a, vb :?> 'b)
+                    | _ -> ()
+            }
+        | _ -> Seq.empty
+
+    /// Query for one component type; yields (entity, comp)
+    let query1<'a> (w: World) : seq<Entity * 'a> =
+        let ta = getType<'a>()
+        match w.Components.TryGetValue(ta) with
+        | true, ma ->
+            seq {
+                for kv in ma do
+                    yield (kv.Key, kv.Value :?> 'a)
+            }
+        | _ -> Seq.empty
+
+    /// Query for three component types; yields (entity, compA, compB, compC)
+    let query3<'a,'b,'c> (w: World) : seq<Entity * 'a * 'b * 'c> =
+        let ta = getType<'a>()
+        let tb = getType<'b>()
+        let tc = getType<'c>()
+        match w.Components.TryGetValue(ta), w.Components.TryGetValue(tb), w.Components.TryGetValue(tc) with
+        | (true, ma), (true, mb), (true, mc) ->
+            seq {
+                for kv in ma do
+                    match mb.TryGetValue(kv.Key), mc.TryGetValue(kv.Key) with
+                    | (true, vb), (true, vc) -> yield (kv.Key, kv.Value :?> 'a, vb :?> 'b, vc :?> 'c)
+                    | _ -> ()
             }
         | _ -> Seq.empty
 
