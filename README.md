@@ -50,8 +50,8 @@ dotnet pack -c Release
 ### Math2D
 
 ```fsharp
-open ClassLibrary1
-open ClassLibrary1.Math2D
+open Fs2D
+open Fs2D.Math2D
 
 let a = Math2D.ofTuple (0.0, 0.0)
 let b = Math2D.ofTuple (10.0, 5.0)
@@ -61,8 +61,8 @@ let mid = Math2D.lerp a b 0.5
 ### ECS
 
 ```fsharp
-open ClassLibrary1
-open ClassLibrary1.ECS
+open Fs2D
+open Fs2D.ECS
 
 type Position = { X: float; Y: float }
 type Velocity = { VX: float; VY: float }
@@ -79,9 +79,9 @@ let moving = ECS.query2<Position, Velocity> w3 |> Seq.toList
 ### Sprite
 
 ```fsharp
-open ClassLibrary1
-open ClassLibrary1.Sprite
-open ClassLibrary1.Math2D
+open Fs2D
+open Fs2D.Sprite
+open Fs2D.Math2D
 
 let s = Sprite.create (Math2D.ofTuple (10.0, 20.0)) (Math2D.ofTuple (32.0, 32.0))
 let moved = Sprite.translate (Math2D.ofTuple (5.0, 0.0)) s
@@ -91,7 +91,7 @@ let box = Sprite.bbox moved
 ### Systems
 
 ```fsharp
-open ClassLibrary1.ECS
+open Fs2D.ECS
 
 let movementSystem (dt: float) : System =
     fun w ->
@@ -108,7 +108,7 @@ let movementSystem (dt: float) : System =
 
 - [x] Core math, sprites, tilemap, collision
 - [x] Minimal ECS (entities, components, systems, queries)
-- [ ] Query1 / Query3 (done in ECS)
+- [ ] Query1 / Query3
 - [ ] Render backend adapter (raylib / Silk.NET / MonoGame)
 - [ ] Game loop helper
 - [ ] More ECS systems (collision, rendering, animation)
@@ -124,3 +124,4 @@ Please open issues or pull requests on the repository.
 ## License
 
 MIT — see the [LICENSE](LICENSE) file for details.
+

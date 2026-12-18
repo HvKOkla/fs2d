@@ -1,4 +1,4 @@
-﻿namespace ClassLibrary1
+﻿namespace fs2d
 
 module Math2D =
     type Vec2 = { X: float; Y: float }

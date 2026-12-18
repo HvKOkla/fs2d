@@ -1,4 +1,4 @@
-namespace ClassLibrary1
+namespace fs2d
 
 module ECS =
     open System
@@ -6,7 +6,7 @@ module ECS =
 
     type Entity = int
 
-    /// Component storage: Dictionary from component Type to Dictionary of entity id -> boxed component
+    
     type World = {
         NextId: int
         Alive: Set<Entity>

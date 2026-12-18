@@ -1,4 +1,4 @@
-namespace ClassLibrary1
+namespace fs2d
 
 module ExamplesECS =
     open ECS
